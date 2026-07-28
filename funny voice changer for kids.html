@@ -1,0 +1,1478 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎤 Kids Funny Voice Changer & ElevenLabs Style Voice Studio!</title>
+    <!-- Playful Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. GLOBAL STYLES & ANIMATIONS
+           ========================================================================== */
+        :root {
+            --sky-blue: #70d6ff;
+            --yellow: #ffd670;
+            --pink: #ff70a6;
+            --green: #70e000;
+            --purple: #9d4edd;
+            --white: #ffffff;
+            --dark-text: #2b2d42;
+            --card-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--sky-blue) 0%, #a0e426 50%, var(--yellow) 100%);
+            background-attachment: fixed;
+            color: var(--dark-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 50px;
+        }
+
+        /* Floating Background Decorations */
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .cloud, .balloon, .star, .paw {
+            position: absolute;
+            opacity: 0.7;
+            animation-iteration-count: infinite;
+            animation-timing-function: ease-in-out;
+        }
+
+        .cloud { font-size: 5rem; animation: floatLeft 25s linear infinite; }
+        .balloon { font-size: 3.5rem; animation: floatUp 15s linear infinite; }
+        .star { font-size: 2rem; animation: pulseStar 3s ease-in-out infinite alternate; }
+        .paw { font-size: 2.5rem; opacity: 0.3; transform: rotate(-20deg); }
+
+        @keyframes floatLeft {
+            0% { transform: translateX(100vw); }
+            100% { transform: translateX(-150px); }
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            50% { transform: translateY(50vh) rotate(15deg); }
+            100% { transform: translateY(-100px) rotate(-15deg); }
+        }
+
+        @keyframes pulseStar {
+            0% { transform: scale(0.8) rotate(0deg); opacity: 0.5; }
+            100% { transform: scale(1.2) rotate(20deg); opacity: 1; }
+        }
+
+        /* Confetti Container */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* ==========================================================================
+           2. LAYOUT & CONTAINERS
+           ========================================================================== */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 30px;
+            border: 4px solid var(--white);
+            box-shadow: var(--card-shadow);
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            color: var(--purple);
+            text-shadow: 3px 3px 0px var(--yellow), 6px 6px 0px var(--pink);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        /* Category Filter Tabs */
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            font-family: 'Fredoka One', cursive;
+            background: rgba(255, 255, 255, 0.8);
+            border: 3px solid var(--white);
+            padding: 8px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--dark-text);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--yellow);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+        }
+
+        /* ==========================================================================
+           3. RECORDING & CONTROLS SECTION
+           ========================================================================== */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 35px;
+            border: 5px solid var(--white);
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .record-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.3rem;
+            padding: 14px 30px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 0px rgba(0,0,0,0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            outline: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-4deg) scale(1.03);
+        }
+
+        .btn:active {
+            transform: translateY(4deg);
+            box-shadow: 0 2px 0px rgba(0,0,0,0.2);
+        }
+
+        .btn-record {
+            background: linear-gradient(45deg, #ff477e, #ff70a6);
+            font-size: 1.6rem;
+            padding: 18px 45px;
+        }
+
+        .btn-record.recording {
+            background: linear-gradient(45deg, #d90429, #ef233c);
+            animation: pulseGlow 1.2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 8px 0px rgba(0,0,0,0.2), 0 0 10px #d90429; }
+            100% { box-shadow: 0 8px 0px rgba(0,0,0,0.2), 0 0 25px #d90429; }
+        }
+
+        /* Visualizers */
+        .visualizer-container {
+            width: 100%;
+            max-width: 600px;
+            height: 90px;
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            border: 3px dashed rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #waveform { width: 100%; height: 100%; }
+
+        .meter-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 35px;
+            margin-top: 5px;
+        }
+
+        .meter-bar {
+            width: 10px;
+            background-color: var(--green);
+            border-radius: 5px;
+            height: 10%;
+            transition: height 0.05s ease;
+        }
+
+        .status-badge {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.2rem;
+            padding: 8px 20px;
+            border-radius: 20px;
+            background: var(--yellow);
+            color: var(--dark-text);
+            display: inline-block;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+
+        .playback-deck {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-play-orig { background: linear-gradient(45deg, #4ea8de, #5390d9); }
+        .btn-play-funny { background: linear-gradient(45deg, #70e000, #38b000); font-size: 1.4rem; }
+        .btn-dl { background: linear-gradient(45deg, #ffb703, #fb8500); }
+        .btn-delete { background: linear-gradient(45deg, #9d4edd, #7209b7); }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .funny-message {
+            margin-top: 15px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8rem;
+            color: var(--purple);
+            min-height: 40px;
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.1); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ==========================================================================
+           4. ELEVENLABS STYLE VOICE LAB (CUSTOM VOICE BUILDER)
+           ========================================================================== */
+        .voice-builder-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 35px;
+            border: 5px solid var(--purple);
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 35px;
+        }
+
+        .builder-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .builder-header h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: var(--purple);
+        }
+
+        .builder-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1rem;
+            color: var(--dark-text);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            accent-color: var(--purple);
+            cursor: pointer;
+        }
+
+        .control-group select {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            padding: 8px;
+            border-radius: 12px;
+            border: 2px solid var(--purple);
+            outline: none;
+        }
+
+        .custom-name-box {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .custom-name-box input[type="text"] {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 3px solid var(--purple);
+            outline: none;
+            width: 250px;
+        }
+
+        .btn-create-voice {
+            background: linear-gradient(45deg, #9d4edd, #ff70a6);
+        }
+
+        /* ==========================================================================
+           5. CHARACTER CARDS GRID
+           ========================================================================== */
+        .section-title {
+            text-align: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.2rem;
+            color: var(--white);
+            text-shadow: 2px 2px 0 var(--dark-text);
+            margin-bottom: 15px;
+        }
+
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 22px;
+            border: 4px solid var(--white);
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-6deg) rotate(1deg);
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .card.active {
+            border-color: var(--yellow);
+            background: #ffffff;
+            box-shadow: 0 0 25px var(--yellow), var(--card-shadow);
+            transform: scale(1.05);
+        }
+
+        .card.active::before {
+            content: "★ READY";
+            position: absolute;
+            top: 8px;
+            right: -28px;
+            background: var(--yellow);
+            color: var(--dark-text);
+            font-family: 'Fredoka One', cursive;
+            font-size: 0.65rem;
+            padding: 3px 25px;
+            transform: rotate(45deg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.1));
+            transition: transform 0.3s;
+        }
+
+        .card:hover .card-emoji { transform: scale(1.2) rotate(-5deg); }
+
+        .card-name {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.2rem;
+            color: var(--dark-text);
+            margin-bottom: 4px;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: #555;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .card-btn {
+            background: var(--sky-blue);
+            color: var(--white);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+            pointer-events: none;
+            transition: background 0.2s;
+        }
+
+        .card.active .card-btn { background: var(--green); }
+
+        /* ==========================================================================
+           6. MODAL POPUP & FOOTER
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            border: 5px solid var(--pink);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal { transform: scale(1); }
+
+        .modal h2 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--pink);
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .modal p {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--dark-text);
+        }
+
+        footer {
+            text-align: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.2rem;
+            color: var(--white);
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.3);
+            margin-top: 20px;
+        }
+
+        button:focus-visible, .card:focus-visible {
+            outline: 4px solid var(--yellow);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2.1rem; }
+            header p { font-size: 1rem; }
+            .btn { font-size: 1.1rem; padding: 12px 20px; }
+            .btn-record { font-size: 1.3rem; padding: 15px 30px; }
+            .character-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .card { padding: 12px 8px; }
+            .card-emoji { font-size: 2.8rem; }
+            .card-name { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Background Decor -->
+    <div class="decorations" aria-hidden="true">
+        <div class="cloud" style="top: 10%; animation-duration: 35s;">☁️</div>
+        <div class="cloud" style="top: 35%; animation-duration: 25s; animation-delay: -10s;">☁️</div>
+        <div class="cloud" style="top: 70%; animation-duration: 40s; animation-delay: -5s;">☁️</div>
+        
+        <div class="balloon" style="left: 8%; animation-duration: 14s; animation-delay: 0s;">🎈</div>
+        <div class="balloon" style="left: 85%; animation-duration: 18s; animation-delay: -4s;">🎈</div>
+        <div class="balloon" style="left: 50%; animation-duration: 22s; animation-delay: -8s;">🎈</div>
+
+        <div class="star" style="top: 15%; left: 20%;">⭐</div>
+        <div class="star" style="top: 25%; right: 15%;">✨</div>
+        <div class="star" style="top: 60%; left: 10%;">🌟</div>
+        <div class="star" style="top: 80%; right: 25%;">⭐</div>
+
+        <div class="paw" style="top: 85%; left: 5%;">🐾</div>
+        <div class="paw" style="top: 45%; right: 8%;">🐾</div>
+    </div>
+
+    <!-- Canvas overlay for Confetti FX -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header role="banner">
+            <h1>🎤 Kids Funny Voice Changer</h1>
+            <p>Record your voice & create custom voices like ElevenLabs Studio!</p>
+        </header>
+
+        <!-- Main Recording & Playback Control Panel -->
+        <main>
+            <section class="control-panel" aria-label="Audio Recorder Controls">
+                <div class="record-box">
+                    <div class="status-badge" id="status-badge" aria-live="polite">Ready to Record!</div>
+                    
+                    <button id="btn-record" class="btn btn-record" aria-label="Start Recording">
+                        <span id="record-icon">🎤</span> <span id="record-text">Start Recording</span>
+                    </button>
+
+                    <!-- Waveform & Mic Level -->
+                    <div class="visualizer-container">
+                        <canvas id="waveform"></canvas>
+                    </div>
+
+                    <div class="meter-container" id="mic-meter" aria-label="Microphone volume meter" role="img">
+                        <div class="meter-bar"></div>
+                        <div class="meter-bar"></div>
+                        <div class="meter-bar"></div>
+                        <div class="meter-bar"></div>
+                        <div class="meter-bar"></div>
+                        <div class="meter-bar"></div>
+                        <div class="meter-bar"></div>
+                        <div class="meter-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Funny Message Display -->
+                <div id="funny-message" class="funny-message" aria-live="polite"></div>
+
+                <!-- Playback & Download Deck -->
+                <div class="playback-deck">
+                    <button id="btn-play-funny" class="btn btn-play-funny" disabled aria-label="Play transformed voice">
+                        ▶ Play Funny Voice
+                    </button>
+                    <button id="btn-play-orig" class="btn btn-play-orig" disabled aria-label="Play original voice">
+                        👂 Play Original
+                    </button>
+                    <button id="btn-dl-funny" class="btn btn-dl" disabled aria-label="Download funny audio file">
+                        💾 Download Funny
+                    </button>
+                    <button id="btn-dl-orig" class="btn btn-dl" disabled aria-label="Download original audio file">
+                        📁 Download Orig
+                    </button>
+                    <button id="btn-delete" class="btn btn-delete" disabled aria-label="Delete current recording">
+                        🗑️ Delete
+                    </button>
+                </div>
+            </section>
+
+            <!-- ELEVENLABS STYLE VOICE LAB (CUSTOM VOICE BUILDER) -->
+            <section class="voice-builder-panel">
+                <div class="builder-header">
+                    <h2>🎛️ Custom Voice Lab (ElevenLabs Style)</h2>
+                    <p style="font-weight:700; color:#555;">Design your own unique character voice with audio sliders!</p>
+                </div>
+
+                <div class="builder-grid">
+                    <div class="control-group">
+                        <label>Speed & Pitch Rate: <span id="val-rate">1.0x</span></label>
+                        <input type="range" id="slider-rate" min="0.5" max="2.2" step="0.05" value="1.0">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Bass Boost: <span id="val-bass">0 dB</span></label>
+                        <input type="range" id="slider-bass" min="0" max="25" step="1" value="0">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Crunch Distortion: <span id="val-dist">0</span></label>
+                        <input type="range" id="slider-dist" min="0" max="60" step="2" value="0">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Wobble / Vibrato: <span id="val-wobble">0 Hz</span></label>
+                        <input type="range" id="slider-wobble" min="0" max="30" step="1" value="0">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Echo Delay: <span id="val-delay">Off</span></label>
+                        <input type="range" id="slider-delay" min="0" max="0.5" step="0.05" value="0">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Audio Filter Style:</label>
+                        <select id="select-filter">
+                            <option value="none">Normal / Off</option>
+                            <option value="lowpass">Lowpass (Deep/Muffled)</option>
+                            <option value="highpass">Highpass (Squeaky/Sharp)</option>
+                            <option value="bandpass">Bandpass (Radio/Phone)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="custom-name-box">
+                    <input type="text" id="custom-voice-name" placeholder="Enter Voice Name... e.g. Super Hero">
+                    <button id="btn-save-custom" class="btn btn-create-voice">✨ Save As New Voice!</button>
+                </div>
+            </section>
+
+            <!-- Voice Category Filter -->
+            <div class="filter-container">
+                <button class="filter-btn active" data-cat="all">🌟 All Voices</button>
+                <button class="filter-btn" data-cat="custom">✨ My Custom Voices</button>
+                <button class="filter-btn" data-cat="animals">🐶 Animals</button>
+                <button class="filter-btn" data-cat="fantasy">🐉 Fantasy & Sci-Fi</button>
+                <button class="filter-btn" data-cat="people">👶 Characters</button>
+                <button class="filter-btn" data-cat="effects">📢 Sound Effects</button>
+            </div>
+
+            <!-- Character Selection Area -->
+            <h2 class="section-title">Pick Your Character! 👇</h2>
+            <section class="character-grid" id="character-grid" role="radiogroup" aria-label="Select Character Voice Effect">
+                <!-- Preset + Custom Cards render here -->
+            </section>
+        </main>
+
+        <footer>
+            Made with ❤️ for Kids | 50+ Voices & Custom Voice Studio!
+        </footer>
+    </div>
+
+    <!-- Error / Alert Modal -->
+    <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal">
+            <h2 id="modal-title">Oops!</h2>
+            <p id="modal-msg">Something went wrong.</p>
+            <button id="modal-close" class="btn btn-record" style="font-size: 1rem; padding: 10px 25px;">Got It!</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT AUDIO ENGINE & CUSTOM VOICE CREATOR -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* ----------------------------------------------------------------------
+               1. INITIAL PRESET VOICES + CUSTOM VOICES ARRAY
+               ---------------------------------------------------------------------- */
+            let CHARACTERS = [
+                // ANIMALS
+                { id: 'dog', category: 'animals', emoji: '🐶', name: 'Dog', desc: 'Deep barking style', msg: '😂 Woof Woof!', rate: 0.75, filter: { type: 'lowpass', freq: 1200 }, dist: 15 },
+                { id: 'cat', category: 'animals', emoji: '🐱', name: 'Cat', desc: 'Cute meow pitch', msg: '😸 Meow Superstar!', rate: 1.35, filter: { type: 'highpass', freq: 400 } },
+                { id: 'mouse', category: 'animals', emoji: '🐭', name: 'Mouse', desc: 'Very high pitch', msg: '🧀 Squeak Squeak!', rate: 1.8 },
+                { id: 'frog', category: 'animals', emoji: '🐸', name: 'Frog', desc: 'Funny croaky voice', msg: '🐸 Ribbit Champion!', rate: 0.85, filter: { type: 'bandpass', freq: 800, Q: 4 } },
+                { id: 'bear', category: 'animals', emoji: '🐻', name: 'Bear', desc: 'Low monster voice', msg: 'GRRR! Big Bear!', rate: 0.65, bass: 12 },
+                { id: 'bird', category: 'animals', emoji: '🐤', name: 'Bird', desc: 'Tiny squeaky chirps', msg: '🐥 Chirp Chirp!', rate: 2.1 },
+                { id: 'dinosaur', category: 'animals', emoji: '🦖', name: 'Dinosaur', desc: 'Heavy roar style', msg: 'RAWR! Super Dino!', rate: 0.55, bass: 15, dist: 25, reverb: true },
+                { id: 'duck', category: 'animals', emoji: '🦆', name: 'Duck', desc: 'Funny quacky voice', msg: '🦆 Quack Quack!', rate: 1.25, filter: { type: 'bandpass', freq: 1200, Q: 6 } },
+                { id: 'bee', category: 'animals', emoji: '🐝', name: 'Buzzy Bee', desc: 'Fast buzzing wobble', msg: '🐝 Bzzzz Bzzzz!', rate: 1.5, wobble: 20 },
+                { id: 'lion', category: 'animals', emoji: '🦁', name: 'Lion King', desc: 'Mighty deep roar', msg: '🦁 ROAR! I am King!', rate: 0.6, bass: 18, reverb: true },
+                { id: 'monkey', category: 'animals', emoji: '🐵', name: 'Monkey', desc: 'Playful cheeky pitch', msg: '🐵 Ooh Ooh Aah Aah!', rate: 1.45, wobble: 6 },
+                { id: 'pig', category: 'animals', emoji: '🐷', name: 'Piggy', desc: 'Oink oink sound', msg: '🐷 Oink Oink Snort!', rate: 0.8, filter: { type: 'peaking', freq: 600, Q: 5, gain: 10 } },
+                { id: 'owl', category: 'animals', emoji: '🦉', name: 'Wise Owl', desc: 'Hooting deep echo', msg: '🦉 Hoot Hoot Wise Kid!', rate: 0.7, delay: 0.2 },
+                { id: 'elephant', category: 'animals', emoji: '🐘', name: 'Elephant', desc: 'Huge heavy trumpet', msg: '🐘 TRUMPET ROAR!', rate: 0.5, bass: 20 },
+
+                // FANTASY & SCI-FI
+                { id: 'ghost', category: 'fantasy', emoji: '👻', name: 'Ghost', desc: 'Eerie spook echo', msg: '👻 Boo! Spooky Fun!', rate: 0.85, delay: 0.25, reverb: true },
+                { id: 'robot', category: 'fantasy', emoji: '🤖', name: 'Robot', desc: 'Robotic synth buzz', msg: '🤖 Beep Boop Zzzzt!', rate: 1.0, buzz: 50 },
+                { id: 'alien', category: 'fantasy', emoji: '👽', name: 'Alien', desc: 'Sci-fi pitch wobble', msg: '👽 Greetings Earthling!', rate: 1.1, wobble: 8 },
+                { id: 'wizard', category: 'fantasy', emoji: '🧙‍♂️', name: 'Wizard', desc: 'Magic echo voice', msg: '🧙‍♂️ Abracadabra Magic!', rate: 0.8, delay: 0.2, reverb: true },
+                { id: 'dragon', category: 'fantasy', emoji: '🐉', name: 'Dragon', desc: 'Fiery deep growl', msg: '🐉 RAAAAR! Fire Blast!', rate: 0.52, dist: 35, bass: 15 },
+                { id: 'unicorn', category: 'fantasy', emoji: '🦄', name: 'Unicorn', desc: 'Sparkly high pitch', msg: '🦄 Magic Rainbows!', rate: 1.6, reverb: true },
+
+                // CHARACTERS & HUMANS
+                { id: 'baby', category: 'people', emoji: '👶', name: 'Baby', desc: 'Cute babbling voice', msg: '👶 Goo Goo Ga Ga!', rate: 1.75 },
+                { id: 'grandpa', category: 'people', emoji: '👴', name: 'Grandpa', desc: 'Old wise raspy voice', msg: '👴 Back In My Day...!', rate: 0.72, filter: { type: 'lowpass', freq: 1500 } },
+                { id: 'pirate', category: 'people', emoji: '🏴‍☠️', name: 'Pirate', desc: 'Deep sea captain', msg: '🏴‍☠️ Ahoy Matey! Arrr!', rate: 0.68, dist: 10 },
+
+                // SOUND EFFECTS & OBJECTS
+                { id: 'megaphone', category: 'effects', emoji: '📢', name: 'Megaphone', desc: 'Loud crowd horn', msg: '📢 ATTENTION ALL KIDS!', rate: 1.05, filter: { type: 'bandpass', freq: 1800, Q: 4 }, dist: 20 },
+                { id: 'radio', category: 'effects', emoji: '📻', name: 'Vintage Radio', desc: 'Old crackly speaker', msg: '📻 Playing Hits!', rate: 1.0, filter: { type: 'bandpass', freq: 1400, Q: 2 }, dist: 30 },
+                { id: 'chipmunk', category: 'effects', emoji: '🍭', name: 'Chipmunk', desc: 'Super helium squeak', msg: '🍭 Super High Squeaky!', rate: 2.25 },
+                { id: 'helium', category: 'effects', emoji: '🎈', name: 'Helium Balloon', desc: 'Funny squeak pitch', msg: '🎈 High Pitch Helium Fun!', rate: 1.95 }
+            ];
+
+            let activeCharacterId = 'mouse';
+            let currentFilterCategory = 'all';
+
+            /* ----------------------------------------------------------------------
+               2. DOM REFERENCES
+               ---------------------------------------------------------------------- */
+            const characterGrid = document.getElementById('character-grid');
+            const btnRecord = document.getElementById('btn-record');
+            const recordIcon = document.getElementById('record-icon');
+            const recordText = document.getElementById('record-text');
+            const statusBadge = document.getElementById('status-badge');
+            const funnyMessage = document.getElementById('funny-message');
+            
+            const btnPlayFunny = document.getElementById('btn-play-funny');
+            const btnPlayOrig = document.getElementById('btn-play-orig');
+            const btnDlFunny = document.getElementById('btn-dl-funny');
+            const btnDlOrig = document.getElementById('btn-dl-orig');
+            const btnDelete = document.getElementById('btn-delete');
+            
+            const canvas = document.getElementById('waveform');
+            const canvasCtx = canvas.getContext('2d');
+            const meterBars = document.querySelectorAll('.meter-bar');
+            
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMsg = document.getElementById('modal-msg');
+            const modalClose = document.getElementById('modal-close');
+
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            // Custom Voice Builder Controls
+            const sliderRate = document.getElementById('slider-rate');
+            const sliderBass = document.getElementById('slider-bass');
+            const sliderDist = document.getElementById('slider-dist');
+            const sliderWobble = document.getElementById('slider-wobble');
+            const sliderDelay = document.getElementById('slider-delay');
+            const selectFilter = document.getElementById('select-filter');
+            const customVoiceName = document.getElementById('custom-voice-name');
+            const btnSaveCustom = document.getElementById('btn-save-custom');
+
+            const valRate = document.getElementById('val-rate');
+            const valBass = document.getElementById('val-bass');
+            const valDist = document.getElementById('val-dist');
+            const valWobble = document.getElementById('val-wobble');
+            const valDelay = document.getElementById('val-delay');
+
+            /* ----------------------------------------------------------------------
+               3. STATE VARIABLES & AUDIO CONTEXT
+               ---------------------------------------------------------------------- */
+            let audioCtx = null;
+            let mediaRecorder = null;
+            let audioChunks = [];
+            let originalAudioBuffer = null;
+            let processedAudioBuffer = null;
+            let currentSourceNode = null;
+            let micStream = null;
+            let isRecording = false;
+            let animFrameId = null;
+            let analyserNode = null;
+
+            /* ----------------------------------------------------------------------
+               4. RENDER CHARACTER CARDS
+               ---------------------------------------------------------------------- */
+            function renderCharacterCards() {
+                characterGrid.innerHTML = '';
+                const filtered = CHARACTERS.filter(c => currentFilterCategory === 'all' || c.category === currentFilterCategory);
+
+                filtered.forEach(char => {
+                    const card = document.createElement('div');
+                    card.className = `card ${char.id === activeCharacterId ? 'active' : ''}`;
+                    card.setAttribute('role', 'radio');
+                    card.setAttribute('aria-checked', char.id === activeCharacterId);
+                    card.setAttribute('tabindex', '0');
+                    card.dataset.id = char.id;
+
+                    card.innerHTML = `
+                        <div class="card-emoji">${char.emoji}</div>
+                        <div class="card-name">${char.name}</div>
+                        <div class="card-desc">${char.desc}</div>
+                        <button class="card-btn">${char.id === activeCharacterId ? 'Selected' : 'Choose'}</button>
+                    `;
+
+                    const selectCard = () => {
+                        document.querySelectorAll('.card').forEach(c => {
+                            c.classList.remove('active');
+                            c.setAttribute('aria-checked', 'false');
+                            c.querySelector('.card-btn').textContent = 'Choose';
+                        });
+                        card.classList.add('active');
+                        card.setAttribute('aria-checked', 'true');
+                        card.querySelector('.card-btn').textContent = 'Selected';
+                        activeCharacterId = char.id;
+
+                        // Populate Voice Studio Sliders if selecting a custom voice or preset
+                        sliderRate.value = char.rate || 1.0;
+                        sliderBass.value = char.bass || 0;
+                        sliderDist.value = char.dist || 0;
+                        sliderWobble.value = char.wobble || 0;
+                        sliderDelay.value = char.delay || 0;
+                        selectFilter.value = char.filter ? char.filter.type : 'none';
+                        updateSliderLabels();
+
+                        if (originalAudioBuffer) {
+                            processAudioWithEffect();
+                        }
+                    };
+
+                    card.addEventListener('click', selectCard);
+                    card.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            selectCard();
+                        }
+                    });
+
+                    characterGrid.appendChild(card);
+                });
+            }
+
+            renderCharacterCards();
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilterCategory = btn.dataset.cat;
+                    renderCharacterCards();
+                });
+            });
+
+            /* ----------------------------------------------------------------------
+               5. ELEVENLABS VOICE BUILDER EVENT LISTENERS & LIVE CONTROLS
+               ---------------------------------------------------------------------- */
+            function updateSliderLabels() {
+                valRate.textContent = sliderRate.value + 'x';
+                valBass.textContent = sliderBass.value + ' dB';
+                valDist.textContent = sliderDist.value;
+                valWobble.textContent = sliderWobble.value + ' Hz';
+                valDelay.textContent = sliderDelay.value > 0 ? sliderDelay.value + 's' : 'Off';
+            }
+
+            function onSliderChange() {
+                updateSliderLabels();
+                
+                // Live update active custom params
+                const activeChar = CHARACTERS.find(c => c.id === activeCharacterId);
+                if (activeChar) {
+                    activeChar.rate = parseFloat(sliderRate.value);
+                    activeChar.bass = parseInt(sliderBass.value);
+                    activeChar.dist = parseInt(sliderDist.value);
+                    activeChar.wobble = parseInt(sliderWobble.value);
+                    activeChar.delay = parseFloat(sliderDelay.value);
+                    if (selectFilter.value !== 'none') {
+                        activeChar.filter = { type: selectFilter.value, freq: 1200 };
+                    } else {
+                        delete activeChar.filter;
+                    }
+                }
+
+                if (originalAudioBuffer) {
+                    processAudioWithEffect();
+                }
+            }
+
+            [sliderRate, sliderBass, sliderDist, sliderWobble, sliderDelay, selectFilter].forEach(el => {
+                el.addEventListener('input', onSliderChange);
+            });
+
+            // Save Custom Voice
+            btnSaveCustom.addEventListener('click', () => {
+                const name = customVoiceName.value.trim() || 'My Custom Voice';
+                const customId = 'custom_' + Date.now();
+
+                const newVoice = {
+                    id: customId,
+                    category: 'custom',
+                    emoji: '✨',
+                    name: name,
+                    desc: 'Custom Created Voice',
+                    msg: `🎉 ${name} Activated!`,
+                    rate: parseFloat(sliderRate.value),
+                    bass: parseInt(sliderBass.value),
+                    dist: parseInt(sliderDist.value),
+                    wobble: parseInt(sliderWobble.value),
+                    delay: parseFloat(sliderDelay.value),
+                    filter: selectFilter.value !== 'none' ? { type: selectFilter.value, freq: 1200 } : null
+                };
+
+                CHARACTERS.unshift(newVoice);
+                activeCharacterId = customId;
+                customVoiceName.value = '';
+                
+                renderCharacterCards();
+                triggerConfetti();
+                showModal('Voice Saved! 🎉', `Your custom voice "${name}" has been created and added to "My Custom Voices"!`);
+
+                if (originalAudioBuffer) processAudioWithEffect();
+            });
+
+            /* ----------------------------------------------------------------------
+               6. WEB AUDIO API INIT & UTILITIES
+               ---------------------------------------------------------------------- */
+            function initAudioContext() {
+                if (!audioCtx) {
+                    const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtxClass) {
+                        showModal('Browser Not Supported', 'Sorry! Your browser does not support audio recording or Web Audio API.');
+                        return false;
+                    }
+                    audioCtx = new AudioCtxClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return true;
+            }
+
+            function createReverbBuffer(ctx, duration = 1.5, decay = 2.0) {
+                const sampleRate = ctx.sampleRate;
+                const length = sampleRate * duration;
+                const impulse = ctx.createBuffer(2, length, sampleRate);
+                const left = impulse.getChannelData(0);
+                const right = impulse.getChannelData(1);
+
+                for (let i = 0; i < length; i++) {
+                    const n = length - i;
+                    left[i] = (Math.random() * 2 - 1) * Math.pow(n / length, decay);
+                    right[i] = (Math.random() * 2 - 1) * Math.pow(n / length, decay);
+                }
+                return impulse;
+            }
+
+            function makeDistortionCurve(amount = 50) {
+                const k = typeof amount === 'number' ? amount : 50;
+                const n_samples = 44100;
+                const curve = new Float32Array(n_samples);
+                const deg = Math.PI / 180;
+                for (let i = 0; i < n_samples; ++i) {
+                    const x = (i * 2) / n_samples - 1;
+                    curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+                }
+                return curve;
+            }
+
+            /* ----------------------------------------------------------------------
+               7. RECORDING ENGINE (MICROPHONE)
+               ---------------------------------------------------------------------- */
+            async function toggleRecording() {
+                if (!initAudioContext()) return;
+
+                if (isRecording) {
+                    stopRecording();
+                } else {
+                    await startRecording();
+                }
+            }
+
+            async function startRecording() {
+                try {
+                    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                } catch (err) {
+                    showModal('Microphone Access Denied', 'Please allow microphone access in your browser to record your funny voice!');
+                    return;
+                }
+
+                audioChunks = [];
+                const source = audioCtx.createMediaStreamSource(micStream);
+                analyserNode = audioCtx.createAnalyser();
+                analyserNode.fftSize = 256;
+                source.connect(analyserNode);
+
+                mediaRecorder = new MediaRecorder(micStream);
+                
+                mediaRecorder.ondataavailable = (evt) => {
+                    if (evt.data.size > 0) audioChunks.push(evt.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    statusBadge.textContent = 'Processing... ⏳';
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const arrayBuffer = await audioBlob.arrayBuffer();
+                    
+                    try {
+                        originalAudioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+                        processAudioWithEffect();
+                        enablePlaybackControls(true);
+                        statusBadge.textContent = 'Ready! 🎉';
+                        triggerConfetti();
+                    } catch (e) {
+                        showModal('Processing Error', 'Could not decode your audio. Try recording again!');
+                        statusBadge.textContent = 'Error!';
+                    }
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+
+                btnRecord.classList.add('recording');
+                recordIcon.textContent = '⏹';
+                recordText.textContent = 'Stop Recording';
+                statusBadge.textContent = 'Recording... 🎙️';
+                funnyMessage.textContent = '';
+
+                drawVisualizer();
+            }
+
+            function stopRecording() {
+                if (!isRecording) return;
+                isRecording = false;
+
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                }
+
+                if (micStream) {
+                    micStream.getTracks().forEach(track => track.stop());
+                }
+
+                btnRecord.classList.remove('recording');
+                recordIcon.textContent = '🎤';
+                recordText.textContent = 'Start Recording';
+
+                if (animFrameId) cancelAnimationFrame(animFrameId);
+                resetVisualizer();
+            }
+
+            /* ----------------------------------------------------------------------
+               8. REAL-TIME WAVEFORM & MIC METER DRAWING
+               ---------------------------------------------------------------------- */
+            function drawVisualizer() {
+                if (!isRecording || !analyserNode) return;
+
+                const bufferLength = analyserNode.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+                analyserNode.getByteTimeDomainData(dataArray);
+
+                canvasCtx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+                canvasCtx.lineWidth = 4;
+                canvasCtx.strokeStyle = '#ff70a6';
+                canvasCtx.beginPath();
+
+                const sliceWidth = canvas.width * 1.0 / bufferLength;
+                let x = 0;
+
+                for (let i = 0; i < bufferLength; i++) {
+                    const v = dataArray[i] / 128.0;
+                    const y = v * canvas.height / 2;
+
+                    if (i === 0) canvasCtx.moveTo(x, y);
+                    else canvasCtx.lineTo(x, y);
+
+                    x += sliceWidth;
+                }
+
+                canvasCtx.lineTo(canvas.width, canvas.height / 2);
+                canvasCtx.stroke();
+
+                analyserNode.getByteFrequencyData(dataArray);
+                let sum = 0;
+                for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
+                let average = sum / bufferLength;
+
+                meterBars.forEach((bar, index) => {
+                    const threshold = (index + 1) * 12;
+                    if (average > threshold) {
+                        bar.style.height = Math.min(100, (average / 128) * 100) + '%';
+                        bar.style.backgroundColor = index > 5 ? '#ff477e' : '#70e000';
+                    } else {
+                        bar.style.height = '10%';
+                        bar.style.backgroundColor = '#70e000';
+                    }
+                });
+
+                animFrameId = requestAnimationFrame(drawVisualizer);
+            }
+
+            function resetVisualizer() {
+                canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+                meterBars.forEach(bar => {
+                    bar.style.height = '10%';
+                    bar.style.backgroundColor = '#70e000';
+                });
+            }
+
+            /* ----------------------------------------------------------------------
+               9. AUDIO PROCESSING ENGINE
+               ---------------------------------------------------------------------- */
+            async function processAudioWithEffect() {
+                if (!originalAudioBuffer) return;
+
+                stopAudioPlayback();
+
+                const charData = CHARACTERS.find(c => c.id === activeCharacterId) || CHARACTERS[0];
+
+                const duration = originalAudioBuffer.duration;
+                const sampleRate = originalAudioBuffer.sampleRate;
+                const speedFactor = charData.rate || 1.0;
+
+                const renderDuration = duration / speedFactor + (charData.delay || charData.reverb ? 1.0 : 0.3);
+                const offlineCtx = new OfflineAudioContext(
+                    originalAudioBuffer.numberOfChannels,
+                    Math.ceil(renderDuration * sampleRate),
+                    sampleRate
+                );
+
+                const source = offlineCtx.createBufferSource();
+                source.buffer = originalAudioBuffer;
+                source.playbackRate.value = speedFactor;
+
+                let lastNode = source;
+
+                // Bass Boost
+                if (charData.bass) {
+                    const bass = offlineCtx.createBiquadFilter();
+                    bass.type = 'lowshelf';
+                    bass.frequency.value = 250;
+                    bass.gain.value = charData.bass;
+                    lastNode.connect(bass);
+                    lastNode = bass;
+                }
+
+                // Filter
+                if (charData.filter) {
+                    const flt = offlineCtx.createBiquadFilter();
+                    flt.type = charData.filter.type;
+                    flt.frequency.value = charData.filter.freq || 1200;
+                    if (charData.filter.Q) flt.Q.value = charData.filter.Q;
+                    if (charData.filter.gain) flt.gain.value = charData.filter.gain;
+                    lastNode.connect(flt);
+                    lastNode = flt;
+                }
+
+                // Distortion
+                if (charData.dist) {
+                    const distNode = offlineCtx.createWaveShaper();
+                    distNode.curve = makeDistortionCurve(charData.dist);
+                    lastNode.connect(distNode);
+                    lastNode = distNode;
+                }
+
+                // Wobble
+                if (charData.wobble) {
+                    const lfo = offlineCtx.createOscillator();
+                    lfo.frequency.value = charData.wobble;
+
+                    const lfoGain = offlineCtx.createGain();
+                    lfoGain.gain.value = 0.12;
+
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(source.playbackRate);
+                    lfo.start(0);
+                }
+
+                // Echo / Delay
+                if (charData.delay && charData.delay > 0) {
+                    const delayNode = offlineCtx.createDelay();
+                    delayNode.delayTime.value = charData.delay;
+
+                    const feedback = offlineCtx.createGain();
+                    feedback.gain.value = 0.4;
+
+                    const merger = offlineCtx.createGain();
+
+                    lastNode.connect(delayNode);
+                    delayNode.connect(feedback);
+                    feedback.connect(delayNode);
+
+                    lastNode.connect(merger);
+                    delayNode.connect(merger);
+
+                    lastNode = merger;
+                }
+
+                // Reverb
+                if (charData.reverb) {
+                    const convolver = offlineCtx.createConvolver();
+                    convolver.buffer = createReverbBuffer(offlineCtx, 1.8, 2.5);
+                    lastNode.connect(convolver);
+                    lastNode = convolver;
+                }
+
+                lastNode.connect(offlineCtx.destination);
+                source.start(0);
+
+                processedAudioBuffer = await offlineCtx.startRendering();
+            }
+
+            /* ----------------------------------------------------------------------
+               10. PLAYBACK CONTROLS
+               ---------------------------------------------------------------------- */
+            function playBuffer(buffer, onEndedCallback) {
+                if (!initAudioContext()) return;
+                stopAudioPlayback();
+
+                currentSourceNode = audioCtx.createBufferSource();
+                currentSourceNode.buffer = buffer;
+                currentSourceNode.connect(audioCtx.destination);
+
+                currentSourceNode.onended = () => {
+                    if (onEndedCallback) onEndedCallback();
+                };
+
+                currentSourceNode.start(0);
+            }
+
+            function stopAudioPlayback() {
+                if (currentSourceNode) {
+                    try { currentSourceNode.stop(); } catch (e) {}
+                    currentSourceNode = null;
+                }
+            }
+
+            btnPlayFunny.addEventListener('click', () => {
+                if (!processedAudioBuffer) return;
+                statusBadge.textContent = 'Playing Funny Voice! 🎵';
+                
+                const currChar = CHARACTERS.find(c => c.id === activeCharacterId);
+                funnyMessage.textContent = currChar ? currChar.msg : '🎉 Awesome!';
+
+                playBuffer(processedAudioBuffer, () => {
+                    statusBadge.textContent = 'Ready! 🎉';
+                });
+            });
+
+            btnPlayOrig.addEventListener('click', () => {
+                if (!originalAudioBuffer) return;
+                statusBadge.textContent = 'Playing Original! 👂';
+                playBuffer(originalAudioBuffer, () => {
+                    statusBadge.textContent = 'Ready! 🎉';
+                });
+            });
+
+            /* ----------------------------------------------------------------------
+               11. WAV FILE ENCODER & DOWNLOAD
+               ---------------------------------------------------------------------- */
+            function audioBufferToWavBlob(buffer) {
+                const numOfChan = buffer.numberOfChannels;
+                const length = buffer.length * numOfChan * 2 + 44;
+                const out = new DataView(new ArrayBuffer(length));
+                const channels = [];
+                let sampleRate = buffer.sampleRate;
+                let offset = 0;
+                let pos = 0;
+
+                function writeString(str) {
+                    for (let i = 0; i < str.length; i++) {
+                        out.setUint8(pos++, str.charCodeAt(i));
+                    }
+                }
+
+                function writeUint32(data) { out.setUint32(pos, data, true); pos += 4; }
+                function writeUint16(data) { out.setUint16(pos, data, true); pos += 2; }
+
+                writeString('RIFF');
+                writeUint32(length - 8);
+                writeString('WAVE');
+                writeString('fmt ');
+                writeUint32(16);
+                writeUint16(1);
+                writeUint16(numOfChan);
+                writeUint32(sampleRate);
+                writeUint32(sampleRate * 2 * numOfChan);
+                writeUint16(numOfChan * 2);
+                writeUint16(16);
+                writeString('data');
+                writeUint32(length - pos - 4);
+
+                for (let i = 0; i < buffer.numberOfChannels; i++) {
+                    channels.push(buffer.getChannelData(i));
+                }
+
+                while (offset < buffer.length) {
+                    for (let i = 0; i < numOfChan; i++) {
+                        let sample = Math.max(-1, Math.min(1, channels[i][offset]));
+                        sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
+                        out.setInt16(pos, sample, true);
+                        pos += 2;
+                    }
+                    offset++;
+                }
+
+                return new Blob([out.buffer], { type: 'audio/wav' });
+            }
+
+            function triggerDownload(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const anchor = document.createElement('a');
+                anchor.href = url;
+                anchor.download = filename;
+                anchor.click();
+                URL.revokeObjectURL(url);
+            }
+
+            btnDlFunny.addEventListener('click', () => {
+                if (!processedAudioBuffer) return;
+                const blob = audioBufferToWavBlob(processedAudioBuffer);
+                triggerDownload(blob, `funny-voice-${activeCharacterId}.wav`);
+            });
+
+            btnDlOrig.addEventListener('click', () => {
+                if (!originalAudioBuffer) return;
+                const blob = audioBufferToWavBlob(originalAudioBuffer);
+                triggerDownload(blob, 'original-voice.wav');
+            });
+
+            /* ----------------------------------------------------------------------
+               12. DELETE & RESET STATE
+               ---------------------------------------------------------------------- */
+            btnDelete.addEventListener('click', () => {
+                stopAudioPlayback();
+                originalAudioBuffer = null;
+                processedAudioBuffer = null;
+                audioChunks = [];
+                funnyMessage.textContent = '';
+                enablePlaybackControls(false);
+                statusBadge.textContent = 'Ready to Record!';
+                resetVisualizer();
+            });
+
+            function enablePlaybackControls(enable) {
+                btnPlayFunny.disabled = !enable;
+                btnPlayOrig.disabled = !enable;
+                btnDlFunny.disabled = !enable;
+                btnDlOrig.disabled = !enable;
+                btnDelete.disabled = !enable;
+            }
+
+            /* ----------------------------------------------------------------------
+               13. MODALS & CONFETTI FX
+               ---------------------------------------------------------------------- */
+            function showModal(title, message) {
+                modalTitle.textContent = title;
+                modalMsg.textContent = message;
+                modalOverlay.classList.add('active');
+                modalOverlay.setAttribute('aria-hidden', 'false');
+            }
+
+            modalClose.addEventListener('click', () => {
+                modalOverlay.classList.remove('active');
+                modalOverlay.setAttribute('aria-hidden', 'true');
+            });
+
+            function triggerConfetti() {
+                const cCanvas = document.getElementById('confetti-canvas');
+                const ctx = cCanvas.getContext('2d');
+                cCanvas.width = window.innerWidth;
+                cCanvas.height = window.innerHeight;
+
+                const pieces = [];
+                const colors = ['#70d6ff', '#ffd670', '#ff70a6', '#70e000', '#9d4edd'];
+
+                for (let i = 0; i < 90; i++) {
+                    pieces.push({
+                        x: Math.random() * cCanvas.width,
+                        y: Math.random() * cCanvas.height - cCanvas.height,
+                        size: Math.random() * 10 + 5,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        speed: Math.random() * 5 + 2,
+                        rotation: Math.random() * 360
+                    });
+                }
+
+                let frames = 0;
+                function draw() {
+                    ctx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+                    pieces.forEach(p => {
+                        ctx.save();
+                        ctx.fillStyle = p.color;
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rotation * Math.PI / 180);
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                        ctx.restore();
+
+                        p.y += p.speed;
+                        p.rotation += 2;
+                    });
+
+                    frames++;
+                    if (frames < 120) {
+                        requestAnimationFrame(draw);
+                    } else {
+                        ctx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+                    }
+                }
+                draw();
+            }
+
+            /* ----------------------------------------------------------------------
+               14. EVENT BINDINGS
+               ---------------------------------------------------------------------- */
+            btnRecord.addEventListener('click', toggleRecording);
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && e.target === document.body) {
+                    e.preventDefault();
+                    toggleRecording();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
